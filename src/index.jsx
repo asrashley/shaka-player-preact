@@ -1,5 +1,5 @@
+import { useRef, useState, useEffect, useImperativeHandle } from "preact/hooks";
 import shaka from 'shaka-player/dist/shaka-player.ui';
-import React from 'react';
 
 /**
  * A React component for shaka-player.
@@ -12,17 +12,17 @@ import React from 'react';
  * @returns {*}
  * @constructor
  */
-function ShakaPlayer({ src, config, chromeless, className, ...rest }, ref) {
-  const uiContainerRef = React.useRef(null);
-  const videoRef = React.useRef(null);
+export default function ShakaPlayer({ ref, src, config, chromeless, className, ...rest }) {
+  const uiContainerRef = useRef(null);
+  const videoRef = useRef(null);
 
-  const [player, setPlayer] = React.useState(null);
-  const [ui, setUi] = React.useState(null);
+  const [player, setPlayer] = useState(null);
+  const [ui, setUi] = useState(null);
 
   // Effect to handle component mount & mount.
   // Not related to the src prop, this hook creates a shaka.Player instance.
   // This should always be the first effect to run.
-  React.useEffect(() => {
+  useEffect(() => {
     const player = new shaka.Player(videoRef.current);
     setPlayer(player);
 
@@ -45,21 +45,21 @@ function ShakaPlayer({ src, config, chromeless, className, ...rest }, ref) {
   }, []);
 
   // Keep shaka.Player.configure in sync.
-  React.useEffect(() => {
+  useEffect(() => {
     if (player && config) {
       player.configure(config);
     }
   }, [player, config]);
 
   // Load the source url when we have one.
-  React.useEffect(() => {
+  useEffect(() => {
     if (player && src) {
       player.load(src);
     }
   }, [player, src]);
 
   // Define a handle for easily referencing Shaka's player & ui API's.
-  React.useImperativeHandle(
+  useImperativeHandle(
     ref,
     () => ({
       get player() {
@@ -76,9 +76,10 @@ function ShakaPlayer({ src, config, chromeless, className, ...rest }, ref) {
   );
 
   return (
-    <div ref={uiContainerRef} className={className}>
+    <div ref={uiContainerRef} className={className} data-testid="shaka-player-container">
       <video
         ref={videoRef}
+        data-testid="shaka-player-video"
         style={{
           maxWidth: '100%',
           width: '100%'
@@ -88,5 +89,3 @@ function ShakaPlayer({ src, config, chromeless, className, ...rest }, ref) {
     </div>
   );
 }
-
-export default React.forwardRef(ShakaPlayer);
