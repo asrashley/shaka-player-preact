@@ -1,5 +1,7 @@
 import type { Ref, VideoHTMLAttributes } from 'preact';
-import { useRef, useState, useEffect, useImperativeHandle } from 'preact/hooks';
+import { useEffect, useImperativeHandle } from 'preact/hooks';
+import { batch, useSignal, useSignalEffect, type ReadonlySignal } from '@preact/signals';
+import { useSignalRef } from '@preact/signals/utils';
 import shaka from 'shaka-player/dist/shaka-player.ui.js';
 
 type DeepPartial<T> = T extends (...args: never[]) => unknown
@@ -18,67 +20,66 @@ export interface ShakaPlayerHandle {
 
 export interface ShakaPlayerProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, 'ref' | 'src'> {
   ref?: Ref<ShakaPlayerHandle>;
-  src?: string;
+  src?: string | ReadonlySignal<string>;
   config?: DeepPartial<shaka.extern.PlayerConfiguration>;
   chromeless?: boolean;
 }
 
 export default function ShakaPlayer({ ref, src, config, chromeless, className, ...rest }: ShakaPlayerProps) {
-  const uiContainerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const [player, setPlayer] = useState<shaka.Player | null>(null);
-  const [ui, setUi] = useState<shaka.ui.Overlay | null>(null);
+  const uiContainerRef = useSignalRef<HTMLDivElement|null>(null);
+  const videoRef = useSignalRef<HTMLVideoElement|null>(null);
+  const player = useSignal<shaka.Player | null>(null);
+  const ui = useSignal<shaka.ui.Overlay | null>(null);
 
   // Create the player once, independently of source changes.
-  useEffect(() => {
+  useSignalEffect(() => {
     if (!videoRef.current || !uiContainerRef.current) {
-      throw new Error('Shaka Player elements are not available');
+      // Shaka Player elements are not available
+      return;
     }
-    const player = new shaka.Player(videoRef.current);
-    setPlayer(player);
-
-    let ui: shaka.ui.Overlay | undefined;
+    const newPlayer = new shaka.Player(videoRef.current);
+    let newUi: shaka.ui.Overlay | null = null;
     if (!chromeless) {
-      ui = new shaka.ui.Overlay(
-        player,
+      newUi = new shaka.ui.Overlay(
+        newPlayer,
         uiContainerRef.current,
         videoRef.current
       );
-      setUi(ui);
     }
+    // Keep shaka.Player.configure in sync.
+    if (config) {
+      newPlayer.configure(config);
+    }
+
+    batch(() => {
+      player.value = newPlayer;
+      ui.value = newUi;
+    });
 
     return () => {
-      player.destroy();
-      if (ui) {
-        ui.destroy();
-      }
+      player.peek()?.destroy();
+      ui.peek()?.destroy();
     };
-  }, []);
-
-  // Keep shaka.Player.configure in sync.
-  useEffect(() => {
-    if (player && config) {
-      player.configure(config);
-    }
-  }, [player, config]);
+  });
 
   // Load the source url when we have one.
-  useEffect(() => {
-    if (player && src) {
-      player.load(src);
+  useSignalEffect(() => {
+    const thePlayer = player.value;
+    const href = typeof src === 'string' ? src : src?.value;
+    if (thePlayer && href) {
+      thePlayer.load(href);
     }
-  }, [player, src]);
+  });
 
   // Define a handle for easily referencing Shaka's player & ui API's.
   useImperativeHandle(
     ref,
     () => ({
       get player() {
-        return player;
+        return player.value;
       },
       get ui() {
-        return ui;
+        return ui.value;
       },
       get videoElement() {
         return videoRef.current;
