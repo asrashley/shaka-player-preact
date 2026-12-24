@@ -1,5 +1,6 @@
-import { describe, test, expect, vi, afterEach } from 'vitest';
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
 import { useRef } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { cleanup, render, waitFor } from '@testing-library/preact';
 import type { RefObject } from 'preact';
 import shaka from 'shaka-player/dist/shaka-player.ui.js';
@@ -8,6 +9,23 @@ import ShakaPlayer, { type ShakaPlayerHandle } from '../src';
 vi.mock('shaka-player/dist/shaka-player.ui.js');
 
 describe('implementation', () => {
+  const configure = vi.fn();
+  const load = vi.fn();
+  const destroy = vi.fn();
+  const mockShaka = vi.mocked(shaka);
+  const mockPlayer = class {
+    configure = configure;
+    load = load;
+    destroy = destroy;
+  };
+
+  beforeEach(() => {
+    vi.mocked(mockShaka.Player).mockImplementation(mockPlayer as any);
+    vi.mocked(mockShaka.ui.Overlay).mockImplementation(class {
+      destroy = vi.fn();
+    } as any);
+  });
+
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -15,9 +33,25 @@ describe('implementation', () => {
 
   test('supports autoPlay, width & height', async () => {
     const { asFragment, findByTestId } = render(
-      <ShakaPlayer autoPlay width={16} height={9} />
+      <ShakaPlayer autoPlay width={16} height={9} src="first.mpd" />
     );
     await findByTestId('shaka-player-video');
+    expect(mockShaka.Player).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledWith('first.mpd');
+    const tree = asFragment();
+    expect(tree).toMatchSnapshot();
+  });
+
+  test('supports a signal as a source', async () => {
+    const url = signal<string>('first.mpd');
+    const { asFragment, findByTestId } = render(
+      <ShakaPlayer autoPlay width={16} height={9} src={url} />
+    );
+    const vid = await findByTestId('shaka-player-video');
+    expect(mockShaka.Player).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledWith('first.mpd');
     const tree = asFragment();
     expect(tree).toMatchSnapshot();
   });

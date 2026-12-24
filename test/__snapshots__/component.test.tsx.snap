@@ -1,5 +1,21 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`implementation > supports a signal as a source 1`] = `
+<DocumentFragment>
+  <div
+    data-testid="shaka-player-container"
+  >
+    <video
+      autoplay="true"
+      data-testid="shaka-player-video"
+      height="9"
+      style="max-width: 100%; width: 100%;"
+      width="16"
+    />
+  </div>
+</DocumentFragment>
+`;
+
 exports[`implementation > supports autoPlay, width & height 1`] = `
 <DocumentFragment>
   <div
