@@ -26,8 +26,8 @@
     "test": "vitest",
     "test:run": "vitest run"
   },
-  "dependencies": {
-    "preact": "^11.3.0",
+  "peerDependencies": {
+    "preact": ">=10.29.0",
     "shaka-player": "^5.4.0"
   },
   "devDependencies": {
