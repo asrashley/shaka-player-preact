@@ -1,5 +1,5 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
+import { render } from 'preact';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import ShakaPlayer from 'shaka-player-react';
 
 const STREAMS = [
@@ -15,11 +15,11 @@ const STREAMS = [
 ];
 
 function App() {
-  const [show, setShow] = React.useState(false);
-  const [chromeless, setChromeless] = React.useState(false);
-  const ref = React.useRef(null);
+  const [show, setShow] = useState(false);
+  const [chromeless, setChromeless] = useState(false);
+  const ref = useRef(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     window.getShakaInst = () => ref.current;
   }, []);
 
@@ -31,7 +31,7 @@ function App() {
     setChromeless(!chromeless);
   }
 
-  const [src, setSrc] = React.useState(STREAMS[0].src);
+  const [src, setSrc] = useState(STREAMS[0].src);
 
   function onSelectSrc(event) {
     setSrc(event.target.value);
@@ -59,4 +59,4 @@ function App() {
   );
 }
 
-ReactDOM.render(<App />, document.getElementById('app'));
+render(<App />, document.getElementById('app'));
