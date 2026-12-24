@@ -1,21 +1,20 @@
-# Shaka Player React
+# Shaka Player Preact
 
-A React component for [Shaka Player](https://github.com/google/shaka-player), an open-source JavaScript library for adaptive media. It is highly recommended to check the official shaka documentation first.
+A Preact component for [Shaka Player](https://github.com/google/shaka-player), an open-source JavaScript library for adaptive media. It is highly recommended to check the official shaka documentation first.
 
 ## Installation
 
-`npm install shaka-player-react --save`
+`npm install shaka-player-preact`
 
-`yarn add shaka-player-react`
+`yarn add shaka-player-preact`
 
 ## Usage
 
-As seen in the example below, the CSS bundled with `shaka-player` has been imported separately. This is because `shaka-player-react` does not require any CSS internally, which keeps you in full control of the styling as if you were not using this React wrapper.
+Import the CSS separately so you can control the styling.
 
 ```javascript
-import React from 'react';
-import ShakaPlayer from 'shaka-player-react';
-import 'shaka-player-react/dist/controls.css';
+import ShakaPlayer from 'shaka-player-preact';
+import 'shaka-player-preact/dist/controls.css';
 
 function App() {
   return <ShakaPlayer autoPlay src="https://streams.com/example.mpd" />;
@@ -35,59 +34,39 @@ The following `ShakaPlayer` properties are supported:
 | loop         | Sets whether teh audio/video should start over again when finished                          | Boolean |
 | volume       | Sets the volume of the audio/video                                                          | Number  |
 | className    | Adds a class to the root element, which is a div.                                           | String  |
+| chromeless   | Disables Shaka's built-in UI overlay.                                                       | Boolean |
+| config       | Partial Shaka Player configuration, applied to the player.                                  | Object  |
 
 ### Access shaka's player object.
 
-The following is a more advanced setup to illustrate how you can integrate shaka's features in React.
+The following is a more advanced setup to illustrate how you can integrate shaka's features in Preact.
 
 ```javascript
-import React, { useRef, useEffect } from 'react';
-import ShakaPlayer from 'shaka-player-react';
+import { useRef } from 'preact/hooks';
+import ShakaPlayer from 'shaka-player-preact';
 
 function App() {
   const controllerRef = useRef(null);
 
-  useEffect(() => {
-    const {
-      /** @type {shaka.Player} */ player,
-      /** @type {shaka.ui.Overlay} */ ui,
-      /** @type {HTMLVideoElement} */ videoElement
-    } = controllerRef.current;
+  async function loadAsset() {
+    const handle = controllerRef.current;
+    if (!handle?.player || !handle.videoElement) return;
+    await handle.player.load('https://streams.com/example.mpd');
+    await handle.videoElement.play();
+  }
 
-    async function loadAsset() {
-      // Load an asset.
-      await player.load('https://streams.com/example.mpd');
-
-      // Trigger play.
-      videoElement.play();
-    }
-
-    loadAsset();
-  }, []);
-
-  return <ShakaPlayer ref={controllerRef} />;
-}
-```
-
-Or check the [example](https://github.com/matvp91/shaka-player-react/tree/master/example) in this repository.
-
-## Integrate with
-
-### Next.js
-
-```javascript
-import React from 'react';
-import dynamic from 'next/dynamic';
-
-const ShakaPlayer = dynamic(() => import('shaka-player-react'), { ssr: false });
-
-export default function Index() {
   return (
     <div>
-      <ShakaPlayer autoPlay src="https://streams.com/example.mpd" />
+      <ShakaPlayer ref={controllerRef} />
+      <button onClick={loadAsset}>Load asset</button>
     </div>
   );
 }
 ```
 
-When using `next/dynamic` with `{ ssr: false }`, we'll make sure the component is not interpreted by Next.js SSR. As of today, pre-rendering shaka-player's UI is technically not possible due to the fact that it is not written in React (but in plain Javascript). Although, shaka-player heavily relies on browser API's and serves no real purpose on a backend anyways.
+TypeScript users can import the `ShakaPlayerProps` and `ShakaPlayerHandle` types. The handle's `player`, `ui`, and `videoElement` properties may be null before initialization; `ui` is also null in chromeless mode.
+Shaka Player requires browser APIs, so load this component on the client rather than during server-side rendering.
+
+## Development
+
+Use Node.js 20.19+ or 22.12+. Run `npm install`, then `npm start` for the example, `npm run typecheck` and `npm run test:run` for checks, and `npm run build` for the library. `npm run build:example` builds the example separately in `dist-example`.
