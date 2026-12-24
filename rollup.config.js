@@ -14,7 +14,22 @@ const plugins = [
     'process.env.NODE_ENV': JSON.stringify('production')
   }),
   babel({
-    exclude: 'node_modules/**'
+    babelHelpers: 'runtime',
+    exclude: 'node_modules/**',
+    presets: [
+      "@babel/preset-env",
+      "preact"
+    ],
+    plugins: [
+      [
+        "@babel/plugin-transform-react-jsx",
+        {
+          "runtime": "automatic",
+          "importSource": "preact"
+        }
+      ],
+      "@babel/plugin-external-helpers"
+    ]
   }),
   resolve(),
   commonjs(),
@@ -37,14 +52,16 @@ const lib = {
     format: 'cjs',
     exports: 'default'
   },
-  external: ['preact'],
+  external: [
+    'preact',
+  ],
   plugins
 };
 builds.push(lib);
 
 if (process.env.DEV) {
   const devtool = {
-    input: 'example/index.js',
+    input: 'example/index.jsx',
     output: {
       file: 'dist/example.js',
       format: 'umd'
