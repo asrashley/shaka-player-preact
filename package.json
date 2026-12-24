@@ -1,12 +1,13 @@
 {
-  "name": "shaka-player-react",
+  "name": "shaka-player-preact",
   "version": "1.1.5",
   "main": "dist/cjs.js",
   "license": "MIT",
+  "type": "module",
   "scripts": {
     "build": "rimraf dist && rollup -c",
     "start": "rimraf dist && DEV=1 rollup -c --watch",
-    "test": "jest"
+    "test": "vitest"
   },
   "dependencies": {
     "preact": "^11.3.0",
@@ -15,12 +16,16 @@
   "devDependencies": {
     "@babel/core": "^7.19.1",
     "@babel/preset-env": "^7.19.1",
+    "@preact/preset-vite": "^2.10.6",
     "@rollup/plugin-alias": "^6.1.0",
     "@rollup/plugin-babel": "^7.2.1",
     "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-html": "^2.1.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-replace": "^6.1.0",
+    "@testing-library/preact": "^3.2.6",
+    "babel-preset-preact": "^2.0.0",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "rimraf": "^6.1.6",
     "rollup": "^5.2.1",
@@ -29,7 +34,7 @@
     "rollup-plugin-serve": "^3.0.2",
     "vitest": "^5.1.2"
   },
-  "description": "A React component for [Shaka Player](https://github.com/google/shaka-player), an open-source JavaScript library for adaptive media.",
+  "description": "A Preact component for [Shaka Player](https://github.com/google/shaka-player), an open-source JavaScript library for adaptive media.",
   "directories": {
     "example": "example",
     "test": "test"

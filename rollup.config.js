@@ -31,13 +31,13 @@ const plugins = [
 const builds = [];
 
 const lib = {
-  input: 'src/index.js',
+  input: 'src/index.jsx',
   output: {
     file: 'dist/cjs.js',
     format: 'cjs',
     exports: 'default'
   },
-  external: ['react'],
+  external: ['preact'],
   plugins
 };
 builds.push(lib);
@@ -64,8 +64,8 @@ if (process.env.DEV) {
       alias({
         entries: [
           {
-            find: 'shaka-player-react',
-            replacement: 'src/index.js'
+            find: 'shaka-player-preact',
+            replacement: 'src/index.jsx'
           }
         ]
       })
