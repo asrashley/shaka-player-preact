@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useState, useRef, useEffect } from 'preact/hooks';
-import ShakaPlayer from 'shaka-player-react';
+import ShakaPlayer, { type ShakaPlayerHandle } from '../src';
+import 'shaka-player/dist/controls.css';
 
 const STREAMS = [
   {
@@ -17,7 +18,7 @@ const STREAMS = [
 function App() {
   const [show, setShow] = useState(false);
   const [chromeless, setChromeless] = useState(false);
-  const ref = useRef(null);
+  const ref = useRef<ShakaPlayerHandle>(null);
 
   useEffect(() => {
     window.getShakaInst = () => ref.current;
@@ -33,8 +34,8 @@ function App() {
 
   const [src, setSrc] = useState(STREAMS[0].src);
 
-  function onSelectSrc(event) {
-    setSrc(event.target.value);
+  function onSelectSrc(event: Event) {
+    setSrc((event.currentTarget as HTMLSelectElement).value);
   }
 
   return (
@@ -59,4 +60,12 @@ function App() {
   );
 }
 
-render(<App />, document.getElementById('app'));
+const app = document.getElementById('app');
+if (!app) throw new Error('Example app element not found');
+render(<App />, app);
+
+declare global {
+  interface Window {
+    getShakaInst: () => ShakaPlayerHandle | null;
+  }
+}
