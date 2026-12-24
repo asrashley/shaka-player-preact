@@ -28,14 +28,7 @@
     "babel-jest": "^24.9.0",
     "jest": "^24.9.0",
     "prettier": "^1.18.2",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
-    "react-test-renderer": "^17.0.2",
     "rimraf": "^3.0.0"
-  },
-  "peerDependencies": {
-    "react": "16 || 17 || 18",
-    "react-dom": "16 || 17 || 18"
   },
   "description": "A React component for [Shaka Player](https://github.com/google/shaka-player), an open-source JavaScript library for adaptive media.",
   "directories": {
