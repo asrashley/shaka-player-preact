@@ -1,7 +1,7 @@
 import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
 import { useRef } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { cleanup, render, waitFor } from '@testing-library/preact';
+import { act, cleanup, render, waitFor } from '@testing-library/preact';
 import type { RefObject } from 'preact';
 import shaka from 'shaka-player/dist/shaka-player.ui.js';
 import ShakaPlayer, { type ShakaPlayerHandle } from '../src';
@@ -37,7 +37,7 @@ describe('implementation', () => {
     );
     await findByTestId('shaka-player-video');
     expect(mockShaka.Player).toHaveBeenCalledTimes(1);
-    expect(load).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
     expect(load).toHaveBeenCalledWith('first.mpd');
     const tree = asFragment();
     expect(tree).toMatchSnapshot();
@@ -46,14 +46,30 @@ describe('implementation', () => {
   test('supports a signal as a source', async () => {
     const url = signal<string>('first.mpd');
     const { asFragment, findByTestId } = render(
-      <ShakaPlayer autoPlay width={16} height={9} src={url} />
+      <ShakaPlayer autoPlay width={16} height={9} style="aspect-ratio: 16/9; width: 100%" src={url} />
     );
     const vid = await findByTestId('shaka-player-video');
+    expect(vid.style.aspectRatio.replace(/\s/g, "")).toEqual("16/9");
     expect(mockShaka.Player).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledWith('first.mpd');
     const tree = asFragment();
     expect(tree).toMatchSnapshot();
+  });
+
+  test('can set configuration', async () => {
+    const url = signal<string>('first.mpd');
+    const config = { streaming: { bufferingGoal: 10 } };
+    const { findByTestId } = render(
+      <ShakaPlayer autoPlay width={16} height={9} src={url} config={config} />
+    );
+    const vid = await findByTestId('shaka-player-video');
+    expect(mockShaka.Player).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledWith('first.mpd');
+    expect(mockShaka.Player).toHaveBeenCalledTimes(1);
+    expect(mockShaka.Player).toHaveBeenCalledWith(expect.any(HTMLVideoElement));
+    expect(configure).toHaveBeenCalledWith(config);
   });
 
   test('sets up shaka with the UI library', () => {
@@ -79,13 +95,27 @@ describe('implementation', () => {
   test('configures and loads the player when props change', async () => {
     const config = { streaming: { bufferingGoal: 10 } };
     const { rerender } = render(<ShakaPlayer src="first.mpd" config={config} />);
-    const player = vi.mocked(shaka.Player).mock.instances[0];
     await waitFor(() => {
-      expect(player.configure).toHaveBeenCalledWith(config);
-      expect(player.load).toHaveBeenCalledWith('first.mpd');
+      expect(configure).toHaveBeenCalledWith(config);
+      expect(load).toHaveBeenCalledWith('first.mpd');
     });
     rerender(<ShakaPlayer src="second.mpd" />);
-    await waitFor(() => expect(player.load).toHaveBeenCalledWith('second.mpd'));
+    await waitFor(() => expect(load).toHaveBeenCalledWith('second.mpd'));
+  });
+
+  test('configures and loads the player when src signal changes', async () => {
+    const config = { streaming: { bufferingGoal: 10 } };
+    const src = signal('first.mpd');
+    render(<ShakaPlayer src={src} config={config} />);
+    const player = vi.mocked(shaka.Player).mock.instances[0];
+    await waitFor(() => {
+      expect(configure).toHaveBeenCalledWith(config);
+      expect(load).toHaveBeenCalledWith('first.mpd');
+    });
+    act(() => {
+      src.value = 'second.mpd';
+    });
+    await waitFor(() => expect(load).toHaveBeenCalledWith('second.mpd'));
   });
 
   test('destroys the player and overlay on unmount', async () => {

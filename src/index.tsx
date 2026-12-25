@@ -1,6 +1,6 @@
 import type { Ref, VideoHTMLAttributes } from 'preact';
 import { useEffect, useImperativeHandle } from 'preact/hooks';
-import { batch, useSignal, useSignalEffect, type ReadonlySignal } from '@preact/signals';
+import { batch, type Signal, useSignal, useSignalEffect, type ReadonlySignal } from '@preact/signals';
 import { useSignalRef } from '@preact/signals/utils';
 import shaka from 'shaka-player/dist/shaka-player.ui.js';
 
@@ -30,6 +30,7 @@ export default function ShakaPlayer({ ref, src, config, chromeless, className, .
   const videoRef = useSignalRef<HTMLVideoElement|null>(null);
   const player = useSignal<shaka.Player | null>(null);
   const ui = useSignal<shaka.ui.Overlay | null>(null);
+  const liveSrc = useLiveSignalish(src);
 
   // Create the player once, independently of source changes.
   useSignalEffect(() => {
@@ -57,19 +58,26 @@ export default function ShakaPlayer({ ref, src, config, chromeless, className, .
     });
 
     return () => {
-      player.peek()?.destroy();
-      ui.peek()?.destroy();
+      newPlayer.destroy();
+      newUi?.destroy();
     };
   });
 
-  // Load the source url when we have one.
+  // Load the source url when player is available and when src changes
   useSignalEffect(() => {
     const thePlayer = player.value;
-    const href = typeof src === 'string' ? src : src?.value;
+    const href = liveSrc.value;
     if (thePlayer && href) {
       thePlayer.load(href);
     }
   });
+
+  useEffect(() => {
+    return () => {
+      player.value?.destroy();
+      ui.value?.destroy();
+    };
+  }, [player, ui]);
 
   // Define a handle for easily referencing Shaka's player & ui API's.
   useImperativeHandle(
@@ -101,4 +109,19 @@ export default function ShakaPlayer({ ref, src, config, chromeless, className, .
       />
     </div>
   );
+}
+
+
+function useLiveSignalish<T>(value: T | ReadonlySignal<T>): Signal<T> {
+  const sig = useSignal(typeof value === 'object' ? (value as ReadonlySignal<T>).value : value);
+  if (typeof value === 'object') {
+    if (sig.peek() !== (value as ReadonlySignal<T>).value) {
+      sig.value = (value as ReadonlySignal<T>).value;
+    }
+  } else {
+    if (sig.peek() !== value) {
+      sig.value = value;
+    }
+  }
+  return sig;
 }
