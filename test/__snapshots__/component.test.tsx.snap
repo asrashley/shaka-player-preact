@@ -9,7 +9,7 @@ exports[`implementation > supports a signal as a source 1`] = `
       autoplay="true"
       data-testid="shaka-player-video"
       height="9"
-      style="max-width: 100%; width: 100%;"
+      style="aspect-ratio: 16 / 9; width: 100%;"
       width="16"
     />
   </div>
