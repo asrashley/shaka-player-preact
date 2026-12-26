@@ -12,11 +12,13 @@ describe('implementation', () => {
   const configure = vi.fn();
   const load = vi.fn();
   const destroy = vi.fn();
+  const attach = vi.fn();
   const mockShaka = vi.mocked(shaka);
   const mockPlayer = class {
     configure = configure;
     load = load;
     destroy = destroy;
+    attach = attach;
   };
 
   beforeEach(() => {
@@ -68,7 +70,9 @@ describe('implementation', () => {
     expect(load).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledWith('first.mpd');
     expect(mockShaka.Player).toHaveBeenCalledTimes(1);
-    expect(mockShaka.Player).toHaveBeenCalledWith(expect.any(HTMLVideoElement));
+    expect(mockShaka.Player).toHaveBeenCalledWith();
+    expect(attach).toHaveBeenCalledTimes(1);
+    expect(attach).toHaveBeenCalledWith(expect.any(HTMLVideoElement));
     expect(configure).toHaveBeenCalledWith(config);
   });
 

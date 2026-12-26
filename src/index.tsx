@@ -34,17 +34,19 @@ export default function ShakaPlayer({ ref, src, config, chromeless, className, .
 
   // Create the player once, independently of source changes.
   useSignalEffect(() => {
-    if (!videoRef.current || !uiContainerRef.current) {
+    const video = videoRef.current;
+    if (!video || !uiContainerRef.current) {
       // Shaka Player elements are not available
       return;
     }
-    const newPlayer = new shaka.Player(videoRef.current);
+    const newPlayer = new shaka.Player();
+    newPlayer.attach(video);
     let newUi: shaka.ui.Overlay | null = null;
     if (!chromeless) {
       newUi = new shaka.ui.Overlay(
         newPlayer,
         uiContainerRef.current,
-        videoRef.current
+        video
       );
     }
     // Keep shaka.Player.configure in sync.
