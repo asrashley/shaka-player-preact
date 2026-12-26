@@ -15,7 +15,7 @@ export default defineConfig({
       fileName: format => format === 'es' ? 'index.js' : 'cjs.cjs'
     },
     rolldownOptions: {
-      external: id => /^(preact|shaka-player)(\/|$)/.test(id)
+      external: id => /^(@?preact|shaka-player)(\/|$)/.test(id)
     }
   },
   plugins: [{
